@@ -62,6 +62,19 @@ nara:
   privacy:
     # true = consent "allow_wrapped_analytics" di AI Privacy Vault memblokir Wrapped (403).
     wrapped-consent-gate: ${NARA_WRAPPED_CONSENT_GATE:false}
+  notification:
+    # Email notifikasi transaksi (outbox). false = job pengirim mati; baris outbox tetap dicatat.
+    enabled: ${NARA_NOTIF_ENABLED:false}
+    # Seberapa sering job mengecek antrian email (detik).
+    poll-interval-seconds: ${NARA_NOTIF_POLL_INTERVAL_SECONDS:30}
+    batch-size: ${NARA_NOTIF_BATCH_SIZE:20}
+    max-attempts: ${NARA_NOTIF_MAX_ATTEMPTS:5}
+    retry-delay-minutes: ${NARA_NOTIF_RETRY_DELAY_MINUTES:5}
+    resend:
+      base-url: ${RESEND_BASE_URL:}
+      api-key: ${RESEND_API_KEY:}
+      # onboarding@resend.dev hanya bisa kirim ke email pemilik akun Resend; verifikasi domain untuk user lain.
+      from: ${RESEND_FROM:}
   ai:
     # Pilihan: onnx-local | openai-compatible | gemini | disabled
     provider: ${NARA_AI_PROVIDER:onnx-local}

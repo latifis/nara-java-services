@@ -9,6 +9,8 @@ import id.bni.nara.module.accounts.model.entity.Account;
 import id.bni.nara.module.accounts.repository.AccountRepository;
 import id.bni.nara.module.auth.service.PinVerificationService;
 import id.bni.nara.module.gamification.service.QuestSyncService;
+import id.bni.nara.module.notification.model.constants.NotificationEventTypeEnum;
+import id.bni.nara.module.notification.service.NotificationService;
 import id.bni.nara.module.transfers.mapper.TransferMapper;
 import id.bni.nara.module.transactions.model.constants.LedgerCategoryCodeEnum;
 import id.bni.nara.module.transfers.model.constants.TransferDraftStateEnum;
@@ -64,6 +66,7 @@ public class TransfersService {
     private final TransferRecipientService transferRecipientService;
     private final TransferLedgerService transferLedgerService;
     private final TransferMapper transferMapper;
+    private final NotificationService notificationService;
 
     @Transactional(readOnly = true)
     public List<BankItemDto> getSupportedBanks() {
@@ -262,6 +265,19 @@ public class TransfersService {
 
         questSyncService.syncQuestProgress(
                 userId, LedgerCategoryCodeEnum.OUTGOING_TRANSFER.name(), executeRequest.amount().longValue());
+
+        notificationService.enqueue(NotificationEventTypeEnum.TRANSFER_SUCCESS, transfer.getId(), userId, Map.of(
+                "refId", transfer.getRefId(),
+                "executedAt", WibTimeUtil.formatDateTimeWib(executedAt),
+                "recipientName", activeDraft.getDestAccountHolderName(),
+                "bankName", activeDraft.getBankName(),
+                "destAccountMasked", AccountMaskingUtil.maskAccountNumber(activeDraft.getDestAccountNumber()),
+                "sourceAccountMasked", AccountMaskingUtil.maskAccountNumber(sourceAccount.getAccountNumber()),
+                "method", methodCode,
+                "amount", executeRequest.amount().toPlainString(),
+                "feeAmount", adminFee.toPlainString(),
+                "totalAmount", totalDebitAmount.toPlainString()
+        ));
 
         return transferMapper.toTransferReceiptDataDto(
                 transfer.getRefId(),

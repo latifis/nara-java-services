@@ -1,5 +1,7 @@
 package id.bni.nara.unit;
 
+import id.bni.nara.module.notification.service.NotificationService;
+
 import id.bni.nara.common.api.ApiResponse;
 import id.bni.nara.common.config.SecurityConfig;
 import id.bni.nara.common.config.SecurityProperties;
@@ -231,7 +233,8 @@ class BackendAuditFixesUnitTest {
                 questSyncService,
                 transferRecipientService,
                 transferLedgerService,
-                new TransferMapper()
+                new TransferMapper(),
+                mock(NotificationService.class)
         );
 
         TransferDraftStateProjection draft = mock(TransferDraftStateProjection.class);

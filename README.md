@@ -1500,6 +1500,13 @@ flowchart LR
 | `nara.ai.stt.provider` | `NARA_AI_STT_PROVIDER` | `openai-compatible` |
 | `nara.ai.stt.base-url` / `api-key` | `NARA_AI_STT_BASE_URL` / `NARA_AI_STT_API_KEY` | `https://api.groq.com/openai/v1` (Groq Whisper, free tier) / wajib diisi sendiri; key chat hanya dipakai jika base-url STT dikosongkan (host sama dengan chat) |
 | `nara.ai.stt.model` | `NARA_AI_STT_MODEL` | `whisper-large-v3-turbo` |
+| `nara.notification.enabled` | `NARA_NOTIF_ENABLED` | `false` (true = job kirim email dari `NOTIFICATION_OUTBOX` aktif) |
+| `nara.notification.poll-interval-seconds` | `NARA_NOTIF_POLL_INTERVAL_SECONDS` | 30 |
+| `nara.notification.batch-size` | `NARA_NOTIF_BATCH_SIZE` | 20 |
+| `nara.notification.max-attempts` | `NARA_NOTIF_MAX_ATTEMPTS` | 5 (lalu status `FAILED`) |
+| `nara.notification.retry-delay-minutes` | `NARA_NOTIF_RETRY_DELAY_MINUTES` | 5 |
+| `nara.notification.resend.api-key` | `RESEND_API_KEY` | (kosong) |
+| `nara.notification.resend.from` | `RESEND_FROM` | `NARA <onboarding@resend.dev>` (hanya bisa kirim ke pemilik akun Resend sampai domain diverifikasi) |
 
 **Pengaturan lain di `application.yml`**
 

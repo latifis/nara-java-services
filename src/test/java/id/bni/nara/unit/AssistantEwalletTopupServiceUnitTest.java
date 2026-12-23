@@ -1,5 +1,7 @@
 package id.bni.nara.unit;
 
+import id.bni.nara.module.notification.service.NotificationService;
+
 import id.bni.nara.common.config.FeeProperties;
 import id.bni.nara.common.constants.ErrorCodeEnum;
 import id.bni.nara.common.exception.error.BusinessException;
@@ -115,7 +117,8 @@ class AssistantEwalletTopupServiceUnitTest {
                 pinVerificationService,
                 questSyncService,
                 assistantMapper,
-                policyValidator
+                policyValidator,
+                mock(NotificationService.class)
         );
     }
 

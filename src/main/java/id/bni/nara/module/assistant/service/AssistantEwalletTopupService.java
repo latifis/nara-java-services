@@ -1,5 +1,6 @@
 package id.bni.nara.module.assistant.service;
 
+import id.bni.nara.common.util.AccountMaskingUtil;
 import id.bni.nara.common.util.CryptoHashUtil;
 import id.bni.nara.common.util.WibTimeUtil;
 import id.bni.nara.module.accounts.model.constants.AccountStatusEnum;
@@ -21,6 +22,8 @@ import id.bni.nara.module.assistant.repository.projection.EwalletDraftStateProje
 import id.bni.nara.module.assistant.validator.EwalletTopupPolicyValidator;
 import id.bni.nara.module.auth.service.PinVerificationService;
 import id.bni.nara.module.gamification.service.QuestSyncService;
+import id.bni.nara.module.notification.model.constants.NotificationEventTypeEnum;
+import id.bni.nara.module.notification.service.NotificationService;
 import id.bni.nara.module.transactions.model.constants.LedgerCategoryCodeEnum;
 import id.bni.nara.module.transactions.model.constants.LedgerEntryCodeEnum;
 import id.bni.nara.module.transactions.repository.AccountLedgerEntryRepository;
@@ -59,6 +62,7 @@ public class AssistantEwalletTopupService {
     private final QuestSyncService questSyncService;
     private final AssistantMapper assistantMapper;
     private final EwalletTopupPolicyValidator ewalletTopupPolicyValidator;
+    private final NotificationService notificationService;
 
     @Transactional
     public TransferReceiptDataDto executeTopupBill(
@@ -123,6 +127,17 @@ public class AssistantEwalletTopupService {
                 executedAt
         );
         questSyncService.syncQuestProgress(userId, LedgerCategoryCodeEnum.TOPUP.name(), executeRequest.amount());
+
+        notificationService.enqueue(NotificationEventTypeEnum.EWALLET_TOPUP_SUCCESS, topupId, userId, Map.of(
+                "refId", refId,
+                "executedAt", WibTimeUtil.formatDateTimeWib(executedAt),
+                "provider", targetWallet.getProviderCode(),
+                "walletNumberMasked", AccountMaskingUtil.maskAccountNumber(targetWallet.getPhoneNumber()),
+                "sourceAccountMasked", AccountMaskingUtil.maskAccountNumber(sourceAccount.getAccountNumber()),
+                "amount", requestedAmount.toPlainString(),
+                "feeAmount", feeAmount.toPlainString(),
+                "totalAmount", totalAmount.toPlainString()
+        ));
 
         log.info("[AssistantTopup] Executed topupId={}, refId={}, provider={}, amount={}, fee={}",
                 topupId, refId, targetWallet.getProviderCode(), requestedAmount, feeAmount);
